@@ -25,7 +25,8 @@ import javax.inject.Inject
 data class SellerCategoryFormUiState(
     val name: String = "", //nombre de la categoria que el usuario ingrese en el campo de texto de la pantalla de creacion de categorias
     val storeId: String = "", //id de la tienda, relacion con la tienda del vendedor que crea la categoria,
-    val isEditMode: Boolean = false, //para saber si el formulario esta en modo de edicion o no, para controlar operaciones,
+    val isEditMode: Boolean = false, //para saber si el formulario esta en modo de edicion o creacion de categorias,
+    // para controlar operaciones,
     //si esta en true es porque estamos editando una categoria existente,
     // si esta en false es porque estamos creando una nueva categoria ,
     val isLoading: Boolean = false, //para saber si la pantalla esta cargando o no, para controlar operaciones,
@@ -91,24 +92,28 @@ class SellerCategoryFormViewModel @Inject constructor(
 //    por ej para crear una tienda, obtener todas las tiendas, borrar una tienda, etc.,
     private val storeRepository: StoreRepository,
 
-//    hacemos lo siguiente para recuperar argumentos cuando los pasamos desde el navigation compose para el viewmodel:
+//    Hacemos lo siguiente para recuperar argumentos cuando los pasamos desde el navigation compose para el viewmodel.
+//    Poir ej cuando enviamos como argumento el id de la categoria que queremos editar,:
     savedStateHandle: SavedStateHandle
 
 ) : ViewModel() {
 
-    //    Por ej aca recuperamos el id de la categoria que se quiere editar, si existe categoruId es porque estamos editando una categoria existente,
-//    Si no exisre es porque estamos creando una nueva categoria:
+    //    Por ej aca recuperamos el id de la categoria que se quiere editar,
+    //    si existe categoryId es porque estamos editando una categoria existente,
+//    Si no existe es porque estamos creando una nueva categoria:
     private val categoryId: String? = savedStateHandle["categoryId"]
 
 //        Creamos el estado interno y externo de la pantalla de creacion de categorias(SellerCategoryFormScreen.kt),
     //entonces hacemos ref al data class SellerCategoryFormUiState()
     // que representa el estado de la pantalla de creacion de categorias:
 
-    //        Primero creamos el estado de la pantalla de creacion de categorias en su version interna, para proteger de cambios en las vistas:
+    //        Primero creamos el estado de la pantalla de creacion de categorias en su version interna,
+    //        para proteger de cambios en las vistas:
     private val _uiState =
         MutableStateFlow(
             SellerCategoryFormUiState(
-                isEditMode = categoryId != null //si categoryId es null es porque estamos creando una nueva categoria,
+                isEditMode = categoryId != null //isEditMode es true si categoryId no es null,
+            // si categoryId es null es porque estamos creando una nueva categoria,
                 // si no es null es porque estamos editando una categoria existente
             )
         )
@@ -145,7 +150,7 @@ class SellerCategoryFormViewModel @Inject constructor(
 
     //    Aca creamos un init que es ejecutado automaticamente cuando se crea la instancia del viewmodel:
     init {
-        loadStoreId() //llamamos a la fun loadStoreId() para obtener el id de la tienda del vendedor actual.
+        loadStoreId() //llamamos a la fun loadStoreId() para obtener el id de la tienda, del vendedor actual.
 
 //        generamos tambien una condicion para obtener la categoria por su Id y mostrarla en la pantalla de creacion de categorias
 //        para editarla:
@@ -233,7 +238,8 @@ class SellerCategoryFormViewModel @Inject constructor(
     }
 
     //    Creamos una fun para cargar una categoria existente segun su Id,
-//    lo cual nos permite editar una categoria al seleccionarla de la lista de categorias:
+//    lo cual nos permite editar una categoria al seleccionarla de la lista de categorias,
+//    isEditMode es true, porque estamos editando una categoria existente:
     private fun loadCategoryById(id: String) {
         viewModelScope.launch {
 //        vamos a actualizar la pantalla:
@@ -253,8 +259,8 @@ class SellerCategoryFormViewModel @Inject constructor(
                 _uiState.update { current ->
                     current.copy(
                         name = category!!.name, //actualizamos el nombre de la categoria con el nombre de la categoria
-                        // que obtuvimos del repositorio de la categoria, !!X confiamos que no es nulo y lo usamos
-                        storeId = category.storeId, //actualizamos el id de la tienda con el id de la tienda
+                        // que obtuvimos del repositorio de la categoria, con !! confiamos que ese nombre no es nulo y lo usamos
+                        storeId = category.storeId, //actualizamos el id de la tienda con el id de la tienda que obtuvimos del repositorio de la categoria
                         isLoading = false, //dejamos de cargar
                         errorMessage = null //borramos el mensaje de error si lo habia
                     )
@@ -267,6 +273,7 @@ class SellerCategoryFormViewModel @Inject constructor(
                     )
                 }
 
+//                Ademas enviamos un mensaje de error usando el efecto colateral:
                 _effect.emit(
                     SellerCategoryFormEffect.ShowMessage(
                         error.message ?: "No se pudo cargar la categoria"
@@ -278,12 +285,13 @@ class SellerCategoryFormViewModel @Inject constructor(
         }
     }
 
-    //    Otra fun encargada de decidir si crear o editar una categoria en Firestore:
+    //    Otra fun que estara encargada de crear o bien actualizar una categoria en la BBDD de Firestore, segun sea el caso:
     private fun saveCategory() {
 //    Para eviatr multiples ejecuciones de la fun, usamos el estado de la pantalla de creacion de categorias:
         if (_uiState.value.isLoading) true //si el estado de la pantalla de creacion de categorias esta cargando, no hacemos nada,
 
-        val state = _uiState.value //obtenemos el estado de la pantalla de creacion de categorias:
+        val state = _uiState.value
+        //obtenemos el estado actual del formulario de creacion/edicion de categorias:
 
 //    Limpiamos los espacios en blanco del campo nombre:
         val name = state.name.trim()
@@ -295,7 +303,7 @@ class SellerCategoryFormViewModel @Inject constructor(
             viewModelScope.launch {
                 _effect.emit(SellerCategoryFormEffect.ShowMessage("El nombre de la categoria no puede estar vacio"))
             }
-            return //O sea salimos de la fun
+            return //O sea salimos de la fun si el nombre esta vacio
         }
 
 //    valiodamos que el storeId no este vacio:
@@ -303,7 +311,7 @@ class SellerCategoryFormViewModel @Inject constructor(
             viewModelScope.launch {
                 _effect.emit(SellerCategoryFormEffect.ShowMessage("No se encontro la tienda del vendedor"))
             }
-            return //O sea salimos de la fun
+            return //O sea salimos de la fun si el storeId esta vacio
         }
 
 //    Falta crear una condicion si queremos editar o crear una categoria.
@@ -329,7 +337,7 @@ class SellerCategoryFormViewModel @Inject constructor(
                 )
             }
 
-//        Creamos un objeto Category con el nombre de la categoria y el id de la tienda del vendedor actual,
+//       Luego creamos un objeto Category con el nombre de la categoria y el id de la tienda del vendedor actual,
 //        para que se cree en Firestore:
             val category = Category(
 //            id no lo pasamos porque es generado por firebase
@@ -337,7 +345,7 @@ class SellerCategoryFormViewModel @Inject constructor(
                 storeId = storeId
             )
 
-//        Ahora si llamamos a la fun createCategory() del repositorio de categorias,
+//        Ahora si, llamamos a la fun createCategory() del repositorio de categorias,
 //        para crear la categoria en la BBDD firebase:
             val result = categoryRepository.createCategory(category)
 
@@ -445,8 +453,8 @@ class SellerCategoryFormViewModel @Inject constructor(
 //        Actualizamos el estado de la pantalla de creacion de categorias:
         _uiState.update { current ->
             current.copy(
-                name = "",
-                errorMessage = null
+                name = "", //limpiamos el nombre de la categoria
+                errorMessage = null //limpiamos el mensaje de error si lo habia
             )
         }
 

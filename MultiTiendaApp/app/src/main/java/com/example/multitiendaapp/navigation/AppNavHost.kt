@@ -175,11 +175,15 @@ fun AppNavHost(navController: NavHostController, startDestination: String) {
 
 //        Registramos las pantallas root de cliente y vendedor:
         composable(AppRoute.CustomerRoot.route) {
-            CustomerRootScreen()
+            CustomerRootScreen(
+                rootNavController = navController
+            )
         }
 
         composable(AppRoute.SellerRoot.route) {
-            SellerRootScreen()
+            SellerRootScreen(
+                rootNavController = navController
+            )
         }
 
 

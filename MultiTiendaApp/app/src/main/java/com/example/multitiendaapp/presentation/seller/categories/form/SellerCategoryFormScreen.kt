@@ -85,12 +85,15 @@ fun SellerCategoryFormScreen(
             //Para dar espacio vertical de 12.dp, entre los elementos hijos de la columna
             ) {
 //                El siguiente texto lo hacemos dinamico,
-                //identificar si entramos en modo edicion o creacion, segun el parametro isEditMode,
+                //o sea que se pueda identificar si entramos en modo edicion o creacion de categorias,
+                // segun el parametro isEditMode,
                 // usando un if else para que muestre un texto u otro: creacion o edicion:
                 Text(
                     text = if (state.isEditMode){
+                        //Si estamos en modo edicion, mostramos el texto "Editar categoria"
                         "Editar categoria"
                     } else {
+//                        Si no estamos en modo edicion, mostramos el texto "Crear categoria"
                         "Crear categoria"
                     },
                     modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -144,7 +147,7 @@ fun SellerCategoryFormScreen(
                     },
                     enabled = !state.isLoading //Para habilitar el boton segun este cargando o no.
                 ) {
-//                    Tambien aca cambiamos el texto segun sea modo edicion o creacion,
+//                    Tambien aca cambiamos el texto del boton, segun sea modo edicion o creacion de categorias,
                     // o cual lo definira el parametro isEditMode,
                     // en que state es el estado actual del viewModel:
                     Text(

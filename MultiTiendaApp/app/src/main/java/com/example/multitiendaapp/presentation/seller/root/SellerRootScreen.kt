@@ -5,12 +5,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.multitiendaapp.navigation.AppRoute
+import com.example.multitiendaapp.presentation.app.AppViewModel
 import com.example.multitiendaapp.presentation.component.SellerBottomBar
 import com.example.multitiendaapp.presentation.seller.categories.form.SellerCategoryFormScreen
 import com.example.multitiendaapp.presentation.seller.categories.form.SellerCategoryFormViewModel
@@ -26,15 +28,17 @@ import com.example.multitiendaapp.presentation.seller.home.SellerHomeScreen
 // La idea es que cada vez que se presione una de las pestañas, se navegue a la pantalla correspondiente.
 
 @Composable
-fun SellerRootScreen() {
+fun SellerRootScreen(
+    rootNavController: NavController
+) {
     //    Creamos un navController local para navegar entre pantallas:
-    val navController = rememberNavController()
+    val sellerNavController = rememberNavController()
 
     //    Creamos un Scaffold para mostrar el BottomBar: SellerBottomBar() que creamos como componente,
     //    para visualizar las pestañas SellerHome y SellerCategories:
     Scaffold(
         bottomBar = {
-            SellerBottomBar(navController = navController)
+            SellerBottomBar(navController = sellerNavController)
         }
     ) { paddingValues ->
 //        El NavHost en Jetpack Compose es el contenedor visual y de diseño principal
@@ -43,7 +47,7 @@ fun SellerRootScreen() {
         // en este caso muestra las pantallas SellerHomeScreen, SellerCategoriesScreen y SellerCategoryFormScreen
         // porque corresponden a las pantallas que se mostrarán para el usuario registrado como vendedor.
         NavHost(
-            navController = navController,
+            navController = sellerNavController,
             startDestination = AppRoute.SellerHome.route,
             modifier = Modifier.padding(paddingValues)
         ) {
@@ -51,10 +55,18 @@ fun SellerRootScreen() {
             //  las pantallas son SellerHomeScreen y SellerCategoriesScreen, por ahora:
 
             //Pantalla de inicio del vendedor, luego de Registrarse o Iniciar sesion:
-            composable(AppRoute.SellerHome.route) {
+            composable(AppRoute.SellerHome.route) {backStackEntry ->
+                val viewModel: AppViewModel = hiltViewModel(backStackEntry)
+                //El backStackEntry es un objeto que representa la entrada en la pila o historial de navegación.
+                // El hiltViewModel() es una función que se utiliza para obtener un ViewModel desde Hilt
+                // y asociarlo a una entrada en la pila de navegación.
+
                 //Y que se pinte la pantalla SellerHomeScreen() que creamos como vista,
                 // que es la bienvenida del vendedor:
-                SellerHomeScreen()
+                SellerHomeScreen(
+                    navController = rootNavController,
+                    viewModel = viewModel
+                )
             }
 
 //            Pantalla donde se mostrara la lista de categorias, segun cada tienda registrada:
@@ -77,12 +89,12 @@ fun SellerRootScreen() {
 //                    que gestiona si se crea una nueva categoria o se edita una existente,
 //                    segun exista o no el parametro categoryId:
                     onGoToForm = {categoryId ->
-                        navController.navigate(AppRoute.SellerCategoryForm.createRoute(categoryId))
+                        sellerNavController.navigate(AppRoute.SellerCategoryForm.createRoute(categoryId))
                     }
                 )
             }
 
-//            Ahora agregamos la vista del formulario de creacion de categorias:
+//            Ahora agregamos la vista del formulario de creacion de categorias: SellerCategoryFormScreen():
             composable(
                 route = AppRoute.SellerCategoryForm.route,
 //                Ahora agregamos una lista de argumentos que recibira esta pantalla, con
@@ -106,7 +118,7 @@ fun SellerRootScreen() {
                 SellerCategoryFormScreen(
                     viewModel = viewModel,
                     onBack = {
-                        navController.popBackStack()
+                        sellerNavController.popBackStack()
                         //Para navegar hacia atras, o sea volver a la pantalla anterior.
                     // Esta pantalla sera la lista de categorias de las tiendas registradas, o sea SellerCategoriesScreen()
                     }
