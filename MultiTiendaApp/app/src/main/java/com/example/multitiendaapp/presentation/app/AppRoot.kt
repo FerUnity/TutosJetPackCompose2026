@@ -16,7 +16,7 @@ import com.example.multitiendaapp.navigation.AppNavHost
 //cuando el usuario se loguee.
 // Por ende esta fun se llamara desde la clase MainActivity.kt:
 
-//Como esta fun es composable puede dibujar una interfaz de usuario en la pantalla,
+//Como esta fun es composable, puede dibujar una interfaz de usuario en la pantalla,
 // pero en este caso es un composable contenedor que organizara los otros composables segun el usuario,
 // asi que no es una pantalla, decidira el startDestination segun su rol, usando el viewModel de AppViewModel.kt:
 
@@ -24,7 +24,8 @@ import com.example.multitiendaapp.navigation.AppNavHost
 fun AppRoot(
     viewModel: AppViewModel = hiltViewModel()
 ) {
-//    Observar los estados del viewmodel:
+//    Observar los estados del viewmodel AppViewModel.kt, para saber que pantalla mostrar,
+    //    es decir que valor tendra startDestination:
     val startDestination by viewModel.startDestination.collectAsState()
 
 //    Evaluamos que valor tendra startDestination o bien sera null(aun calculando a que pantalla ira)
