@@ -82,4 +82,15 @@ sealed class AppRoute(val route: String) {
         }
     }
 
+//    Creamos 2 pantallas con sus rutas, enfocadas en la creacion de productos y su edicion, en la BBDD de Firestore.
+//    Primero la pantalla donde se mostrara al vendedor la lista de productos registrados de su tienda:
+    object SellerProductList : AppRoute("seller/products/list")
+    //ademas de la lista de productos, un boton para agregar un nuevo producto,
+// un boton para actualizar un producto y un boton para eliminar un producto.
+
+//    Otra pantalla para crear o editar un producto:
+    object SellerProductForm : AppRoute("seller/products/form")
+//    Aca podra crear un nuevo producto o editar uno existente, segun el caso.
+//    Tambien podra agregar una imagen al producto. Precio, stock, categoria, ect
+
 }

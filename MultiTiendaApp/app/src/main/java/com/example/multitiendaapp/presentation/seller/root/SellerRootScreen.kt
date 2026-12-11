@@ -19,6 +19,8 @@ import com.example.multitiendaapp.presentation.seller.categories.form.SellerCate
 import com.example.multitiendaapp.presentation.seller.categories.list.SellerCategoriesListViewModel
 import com.example.multitiendaapp.presentation.seller.categories.list.SellerCategoriesScreen
 import com.example.multitiendaapp.presentation.seller.home.SellerHomeScreen
+import com.example.multitiendaapp.presentation.seller.products.form.SellerProductFormScreen
+import com.example.multitiendaapp.presentation.seller.products.list.SellerProductsListScreen
 
 //Este composable se invoca cuando el usuario registrado es un vendedor.
 // Este composable es el contenedor de las pantallas que tienen que ver con el vendedor,
@@ -124,7 +126,30 @@ fun SellerRootScreen(
                     }
                 )
             }
+
+            //Registramos las nuevas pantallas con sus rutas, que queremos navegar entre cuando el ususario registrado es un vendedor:
+//            Primero registramos la pantalla donde se mostrara la lista de productos registrados de su tienda:
+            composable(route = AppRoute.SellerProductList.route) {
+//                Reg la pantalla donde se mostrara la lista de productos registrados de su tienda:
+                SellerProductsListScreen(
+//                    Pasamos como parametro un callback que nos permita navegar a la pantalla del formulario para crear o editar un producto,
+//                    cuando el usuario haga click en el boton para crear o editar un producto,
+//                    o sea para navegar a la pantalla SellerProductFormScreen():
+                    onGoToForm = {
+                        sellerNavController.navigate(AppRoute.SellerProductForm.route)
+                    }
+                )
+
+            }
+
+//            Registramos ahora la pantalla del formulario para crear o editar un producto:
+            composable(route = AppRoute.SellerProductForm.route) {
+                SellerProductFormScreen()
+            }
         }
     }
+
+
+
 
 }

@@ -38,7 +38,8 @@ interface ProductStorageRepository {
 
 //    Fun 3: Eliminar imagen de un producto en Firebase Storage:
     suspend fun deleteProductImage(
-        storagePath: String //Recibe como parametro la ruta (no url publica) de la imagen que se quiere eliminar.
+        storagePath: String //Recibe como parametro la ruta interna path en Firebase Storage de la imagen que se quiere eliminar.
+    // (no url publica) de la imagen que se quiere eliminar.
     ): Result<Unit> // Devuelve Result que significa que devuelve exito o error.
 //    Unit significa que no devuelve datos.
 

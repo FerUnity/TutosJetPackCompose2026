@@ -1,8 +1,10 @@
 package com.example.multitiendaapp.presentation.component
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -23,11 +25,12 @@ fun SellerBottomBar(
         ?.destination
         ?.route
 
-//    Creamos una lista de rutas(2: SellerHome y SellerCategoriesList) que rep cada item del boton bar,
+//    Creamos una lista de rutas (2: SellerHome y SellerCategoriesList) que rep cada item del boton bar,
 //    en que cada elemento es una pantalla de AppRoute:
     val items = listOf(
         AppRoute.SellerHome,
         AppRoute.SellerCategoriesList,
+        AppRoute.SellerProductList // Nueva ruta para la pantalla que muestra la lista de productos
     )
 
 //    Creamos el NavigationBar que es un contenedor visual del bottom bar:
@@ -59,8 +62,14 @@ fun SellerBottomBar(
 
                         AppRoute.SellerCategoriesList ->
                             Icon(
-                                imageVector = Icons.Default.Menu,
+                                imageVector = Icons.Default.Category,
                                 contentDescription = "Categories",
+                            )
+
+                        AppRoute.SellerProductList ->
+                            Icon(
+                                imageVector = Icons.Default.ShoppingBag,
+                                contentDescription = "Productos",
                             )
 
                         else -> {}
@@ -77,6 +86,11 @@ fun SellerBottomBar(
                         AppRoute.SellerCategoriesList -> {
                             Text(text = "Categorias")
                         }
+
+                        AppRoute.SellerProductList -> {
+                            Text(text = "Productos")
+                        }
+
 
                         else -> {}
                     }
