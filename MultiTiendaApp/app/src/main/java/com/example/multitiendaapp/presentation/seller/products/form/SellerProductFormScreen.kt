@@ -11,34 +11,44 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AddToQueue
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -85,6 +95,11 @@ fun SellerProductFormScreen(
             }
         }
     }
+
+//    Para poner el precio debemos usar un estado temporal para el precio:
+    var price by remember { mutableStateOf("") }
+    // Aca creamos una var price que almacene el precio del producto.
+    // Se hace como String y no Double, para evitar errores al momento de convertirlo a Double.
 
 //    Creamos un Scaffold que es el contenedor visual de la pantalla SellerProductFormScreen():
     Scaffold(
@@ -229,6 +244,78 @@ fun SellerProductFormScreen(
                 )
             }
 
+//            Creamos un campo de texto para poner el
+//            Nombre del producto:
+            OutlinedTextField(
+                value = "", //Aca ponemos el valor actual del campo de texto, en este caso vacio.
+                onValueChange = {}, //Aca ponemos la accion a realizar cuando el usuario cambie el valor del campo de texto.
+                modifier = Modifier
+                    .fillMaxWidth(), //Aca hacemos que el ancho del campo de texto sea el ancho del padre.
+                label = { Text(text = "Nombre del producto") }, //Aca ponemos el texto que se mostrara en el campo de texto.
+                placeholder = { Text(text = "Ingresa el nombre del producto") },
+                //Aca ponemos el texto que se mostrara en el campo de texto cuando el usuario no haya escrito nada.
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Outlined.Inventory2, //Aca ponemos el icono que se mostrara en el campo de texto.
+                        contentDescription = "Icono del producto" //Aca ponemos el texto que se mostrara en el icono.
+                    )
+                },
+                singleLine = true, //Aca hacemos que el campo de texto tenga una sola linea.
+//                Teclado virtual que se mostrara en el dispositivo:
+                keyboardOptions = KeyboardOptions(
+                    imeAction = ImeAction.Next, //Aca hacemos que el teclado del dispositivo se mueva a la siguiente linea.
+                    capitalization = KeyboardCapitalization.Words //Aca hacemos que cada palabra empiece con mayuscula.
+                )
+            )
+
+//            Otro campo de texto: Descripcion del producto:
+            OutlinedTextField(
+                value = "",
+                onValueChange = {},
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(120.dp), // Aca hacemos que el campo de texto tenga una altura minima de 120dp.
+                label = { Text(text = "Descripcion del producto") },
+                placeholder = { Text(text = "Ingresa la descripcion del producto") },
+                minLines = 4, //Aca hacemos que el campo de texto tenga un minimo de 4 lineas.
+                maxLines = 6, //Aca hacemos que el campo de texto tenga un maximo de 6 lineas.
+//                Config teclado:
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences, //Aca hacemos que cada oracion empiece con mayuscula.
+                    imeAction = ImeAction.Next //Aca hacemos que el teclado del dispositivo se mueva a la siguiente linea.
+                )
+            )
+
+//            Campo de texto para poner el precio del producto:
+            OutlinedTextField(
+                value = price,
+                onValueChange = {
+                    //it es el valor actual del campo de texto. Que es el precio del producto.
+//                    Con esto hacemos que el usuario solo pueda agregar numeros del 0 al 9, ademas 1 punto maximo,
+                    //ademas 1 numero maximo despues del punto. Sin simbolos extraños:
+                    if (it.matches(Regex("^\\d*\\.?\\d*$"))) {
+                        price = it //Si se cumple la condicion, actualizamos el valor del precio.
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(text = "Precio del producto") },
+                singleLine = true,
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Outlined.Sell, //Aca ponemos el icono que se mostrara en el campo de texto.
+                        contentDescription = "Icono del precio"
+                    )
+                },
+                prefix = {
+                    Text(text = "USD") //Con prefix podemos agregar un texto antes del campo de texto.
+                },
+                placeholder = { Text(text = "Ej. 30.90") }, //Aca ponemos el texto que se mostrara en el campo de texto cuando el usuario no haya escrito nada.
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Decimal, //Aca hacemos que el teclado del dispositivo solo permita numeros decimales.
+                    imeAction = ImeAction.Next
+
+                )
+            )
 
         }
     }
