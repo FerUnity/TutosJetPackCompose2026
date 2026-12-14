@@ -14,6 +14,8 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.multitiendaapp.navigation.AppRoute
 
+//Este composable corresponde a la parte inferior de la pantalla, es decir, el "Bottom bar" de la app,
+// que contiene los botones para navegar entre pantallas, cuando el usuario registrado es un vendedor.
 @Composable
 fun SellerBottomBar(
     navController: NavController,
@@ -25,7 +27,7 @@ fun SellerBottomBar(
         ?.destination
         ?.route
 
-//    Creamos una lista de rutas (2: SellerHome y SellerCategoriesList) que rep cada item del boton bar,
+//    Creamos una lista de rutas (3: SellerHome, SellerCategoriesList y SellerProductList) que rep cada item del Bottom bar,
 //    en que cada elemento es una pantalla de AppRoute:
     val items = listOf(
         AppRoute.SellerHome,
@@ -33,11 +35,11 @@ fun SellerBottomBar(
         AppRoute.SellerProductList // Nueva ruta para la pantalla que muestra la lista de productos
     )
 
-//    Creamos el NavigationBar que es un contenedor visual del bottom bar:
+//    Creamos el NavigationBar que es un contenedor visual del "Bottom bar":
     NavigationBar {
         items.forEach { item ->
             NavigationBarItem(
-                selected = currentRoute == item.route,//Esta es la ruta actual que se muestra en el boton bar
+                selected = currentRoute == item.route,//Esta es la ruta actual que se muestra en el Bottom bar
                 onClick = {
 //                   Si la ruta actual es diferente a la ruta del item, entonces navegamos a la ruta del item:
                     if (currentRoute != item.route) {
@@ -51,7 +53,7 @@ fun SellerBottomBar(
                         }
                     }
                 },
-//               signamos el icono de cada boton:
+//               signamos con el icono de cada boton del Bottom bar, creado en la lista de rutas items:
                 icon = {
                     when (item) {
                         AppRoute.SellerHome ->
@@ -76,7 +78,7 @@ fun SellerBottomBar(
                     }
 
                 },
-//                Ahora asignamos el label de cada boton:
+//                Ahora asignamos el label de cada boton, o sea el texto que se muestra en cada boton del Bottom bar:
                 label = {
                     when (item) {
                         AppRoute.SellerHome -> {

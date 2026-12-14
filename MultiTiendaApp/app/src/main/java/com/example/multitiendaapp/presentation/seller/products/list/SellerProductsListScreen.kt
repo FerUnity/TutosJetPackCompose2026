@@ -11,18 +11,19 @@ import androidx.compose.runtime.Composable
 
 @Composable
 fun SellerProductsListScreen(
-    onGoToForm: () -> Unit // Callback para navegar a la pantalla del formulario para crear o editar un producto.
+    onGoToForm: () -> Unit // Callback para navegar a la pantalla del formulario para crear o editar un producto,
+// este callback esta definido en SellerRootScreen().
 ) {
 //    Creamos un Scaffold que es
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                onGoToForm()
+                onGoToForm() // Navegamos a la pantalla del formulario para crear o editar un producto
             }) {
 //                Agregamos un icono al boton flotante:
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Agregar Producto"
+                    contentDescription = "Crear nuevo producto"
                 )
             }
         }

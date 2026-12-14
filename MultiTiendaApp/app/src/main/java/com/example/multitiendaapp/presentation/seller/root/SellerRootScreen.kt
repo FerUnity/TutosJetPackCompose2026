@@ -127,13 +127,14 @@ fun SellerRootScreen(
                 )
             }
 
-            //Registramos las nuevas pantallas con sus rutas, que queremos navegar entre cuando el ususario registrado es un vendedor:
+            //Registramos las nuevas pantallas con sus rutas, las cuales se definieron en AppRoute.kt
+            // entre las que queremos navegar, cuando el ususario registrado es un vendedor:
 //            Primero registramos la pantalla donde se mostrara la lista de productos registrados de su tienda:
             composable(route = AppRoute.SellerProductList.route) {
 //                Reg la pantalla donde se mostrara la lista de productos registrados de su tienda:
                 SellerProductsListScreen(
 //                    Pasamos como parametro un callback que nos permita navegar a la pantalla del formulario para crear o editar un producto,
-//                    cuando el usuario haga click en el boton para crear o editar un producto,
+//                    cuando el usuario haga click en el boton flotante para ir a la pantalla de creacion o edicion de productos,
 //                    o sea para navegar a la pantalla SellerProductFormScreen():
                     onGoToForm = {
                         sellerNavController.navigate(AppRoute.SellerProductForm.route)

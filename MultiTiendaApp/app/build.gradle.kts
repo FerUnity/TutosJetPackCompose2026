@@ -59,6 +59,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.foundation.layout)
     implementation(libs.androidx.lifecycle.runtime.ktx)
 
 //    La siguiente implementación bom, es para que se descargue toda la versión de Firebase:
@@ -74,10 +75,15 @@ dependencies {
 //    Ahora hilt:
     implementation(libs.hilt.android)
     implementation(libs.litert.support.api)
+    implementation(libs.material3)
     ksp(libs.hilt.compiler)
     implementation(libs.hilt.navigation.compose)
 
+//    Implementacion de nuevos componentes de compose, como iconos:
     implementation(libs.material.icons)
+
+//    Implementamos coil para cargar imagenes desde urls internet, por ej de la BBDD de Firestore:
+    implementation(libs.coil)
 
 
     testImplementation(libs.junit)
