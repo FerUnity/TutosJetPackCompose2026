@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -22,13 +24,21 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.outlined.BedroomParent
+import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CardDefaults.elevatedCardColors
+import androidx.compose.material3.CheckboxDefaults.colors
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -37,6 +47,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,6 +57,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -54,10 +66,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 
-//Pantalla para crear o editar un producto registrado
-// existente, seleccionar imagen, nombre, descripcion, precio, stock, segun el caso,
+//Pantalla para crear o editar un producto registrado existente, en la BBDD de Firestore.
+//Para eso observamos el data class Product.kt para ver que campos tiene y asi poder hacer el formulario para crear o modificar.
+// Campos: imagen, nombre, descripcion, precio, stock, etc. segun el caso,
 // en la BBDD de Firestore.
-//
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SellerProductFormScreen(
@@ -99,7 +111,21 @@ fun SellerProductFormScreen(
 //    Para poner el precio debemos usar un estado temporal para el precio:
     var price by remember { mutableStateOf("") }
     // Aca creamos una var price que almacene el precio del producto.
-    // Se hace como String y no Double, para evitar errores al momento de convertirlo a Double.
+    // Se hace como String y no Double, porque los campos de texto funcionan con String,
+    // para evitar errores al momento de convertirlo a Double.
+
+//    Generamos otra var para el stock:
+    var stock by remember { mutableStateOf("") }
+    // Aca creamos una var stock que almacene el stock del producto.
+    // Se hace como String y no Int, porque los campos de texto funcionan con String,
+    // para evitar errores al momento de convertirlo a Int.
+
+//    Generamos otrea var de tipo val para los atributos:
+//    Esta var sera una lista mutable de pares de valores, que representaran los atributos del producto.
+//    Por ej. Pair("color", "rojo"), Pair("ram", "16gb"), Pair("marca", "hp"), etc.
+//    El remember es para que la lista no se elimine al girar la pantalla.
+    val attributes = remember { mutableStateListOf<Pair<String, String>>() }
+
 
 //    Creamos un Scaffold que es el contenedor visual de la pantalla SellerProductFormScreen():
     Scaffold(
@@ -132,6 +158,8 @@ fun SellerProductFormScreen(
             // O sea que el contenido tenga un espacio vertical de 5dp entre cada elemento de la columna.
         )
         {
+//            A continuacion agregamos los campos para cada uno de los atributos del producto, lo vemos con el data class Product.kt.
+
 //            Ahora verificamos si existe imagen seleccionada por ende si existe la uri de la imagen seleccionada por el usuario:
             if (uiState.selectUri != null) {
 //                Aca pintamos la imagen seleccionada por el usuario, dentro de un Box:
@@ -276,6 +304,12 @@ fun SellerProductFormScreen(
                     .fillMaxWidth()
                     .heightIn(120.dp), // Aca hacemos que el campo de texto tenga una altura minima de 120dp.
                 label = { Text(text = "Descripcion del producto") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Outlined.Description,
+                        contentDescription = "Icono de descripcion"
+                    )
+                },
                 placeholder = { Text(text = "Ingresa la descripcion del producto") },
                 minLines = 4, //Aca hacemos que el campo de texto tenga un minimo de 4 lineas.
                 maxLines = 6, //Aca hacemos que el campo de texto tenga un maximo de 6 lineas.
@@ -300,23 +334,178 @@ fun SellerProductFormScreen(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(text = "Precio del producto") },
                 singleLine = true,
+                //Ahora ponemos el icono que se mostrara en el campo de texto.
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Outlined.Sell, //Aca ponemos el icono que se mostrara en el campo de texto.
                         contentDescription = "Icono del precio"
                     )
                 },
+//                Ahora ponemos el texto que se mostrara antes del campo de texto.
                 prefix = {
-                    Text(text = "USD") //Con prefix podemos agregar un texto antes del campo de texto.
+                    Text(text = "USD") //Con prefix podemos agregar un texto antes del campo de texto, en este caso USD.
                 },
                 placeholder = { Text(text = "Ej. 30.90") }, //Aca ponemos el texto que se mostrara en el campo de texto cuando el usuario no haya escrito nada.
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal, //Aca hacemos que el teclado del dispositivo solo permita numeros decimales.
-                    imeAction = ImeAction.Next
+                    imeAction = ImeAction.Next //Aca hacemos que el teclado del dispositivo se mueva a la siguiente linea.
 
                 )
             )
 
+//            Campo de texto para poner el stock del producto:
+            OutlinedTextField(
+                value = stock,
+                onValueChange = {
+                    //it es el valor actual del campo de texto. Que es el stock del producto.
+                    //Con esto hacemos que el usuario solo pueda agregar numeros enteros
+                    if (it.matches(Regex("^\\d*$"))) {
+                        stock = it //Si se cumple la condicion, actualizamos el valor del stock.
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text(text = "Stock del producto") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Outlined.BedroomParent, //Aca ponemos el icono de inventario que se mostrara en el campo de texto.
+                        contentDescription = "Icono del stock" //Aca ponemos el texto que se mostrara en el icono.
+                    )
+                },
+                placeholder = { Text(text = "Ej. 10") }, //Aca ponemos el texto que se mostrara en el campo de texto cuando el usuario no haya escrito nada.
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number, //Aca hacemos que el teclado del dispositivo solo permita numeros enteros.
+                    imeAction = ImeAction.Next // Aca hacemos que el teclado del dispositivo se mueva a la siguiente linea.
+                )
+
+            )
+
+//            Seguimos con los atributos o caracteristicas del producto, que podran ser cualquier cosa, por ej color, tamaño, etc.
+//           Primero con la caracteristica o atribute.first:
+//            Lo hacemos con una tarjeta elevada para agrupar los atributos del producto:
+            ElevatedCard(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                colors = elevatedCardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    //Aca hacemos que la tarjeta tenga un color de superficie
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                        //Aca hacemos que la fila se alinee verticalmente al centro,
+                        // en este caso el icono y el texto de la fila que se mostrara en la tarjeta.
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Checklist,
+                            contentDescription = "Icono de lista de caracteristicas"
+                        )
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        Text(
+                            text = "Caracteristicas del producto",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+//                    Fuera del Row creamos otro texto con el titulo de los atributos del producto:
+                    Text(
+                        text = "Agregar los detalles que describen tu producto",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+//                    Entonces ahora generamos la lista de atributos del producto, que sera una lista de pares de valores,
+                    //    que representaran los atributos del producto. Por eso usamos la var attributes.
+                    //    Entonces recorremos la lista de atributos con un forEachIndexed,
+                    //    En que index es el indice om posicion del atributo en la lista y
+                    //    el value attributes es el valor del atributo como par de valores: Pair("color", "rojo"),.
+                    //    first sera la caracteristica del atributo:" Color"
+                    //    y second sera el valor de la caracteristica del atributo, "Rojo"
+                    //    por ej color rojo, tamaño grande, etc.:
+                    attributes.forEachIndexed { index, attribute ->
+//                        Creamos una fila para cada atributo del producto :
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+//                            Creamos un campo de texto solo para la caracteristica o first, no para su valor:
+                            OutlinedTextField(
+                                value = attribute.first,
+                                onValueChange = { newName ->
+//                         Por ej: atribute[0] = Pair("color", "rojo"),
+//                                 atribute[0] = Pair("color principal", "rojo"),
+                                    //la idea es que si el usuario quiere cambiar solo first debemos crear
+//                                    otro pair que reemplace al anterior:
+                                    attributes[index] = Pair(newName, attribute.second)
+                                },
+                                modifier = Modifier.weight(1f), //Aca hacemos que el campo de texto ocupe la mitad del espacio disponible.
+                                label = { Text(text = "Caracteristica") },
+                                placeholder = { Text(text = "Ej. Color") },
+                                singleLine = true
+                            )
+
+//                            Ahora creamos otro campo de texto para el detalle o valor del atributo:
+//                            O sea atribute.second:
+                            //    el color rojo, el tamaño grande, etc.
+                            OutlinedTextField(
+                                value = attribute.second,
+                                onValueChange = { newDetail ->
+//                                    La idea es que si el usuario quiere cambiar solo second debemos crear
+//                                    otro pair que reemplace al anterior:
+//                         Por ej: atribute[0] = Pair("color", "rojo"),
+//                                 atribute[0] = Pair("color", "azul"),
+                                    attributes[index] = Pair(attribute.first, newDetail)
+                                },
+                                modifier = Modifier.weight(1f), //Aca hacemos que el campo de texto ocupe la otra mitad del espacio disponible.
+                                label = { Text(text = "Detalle") },
+                                placeholder = { Text(text = "Ej. Rojo") },
+                                singleLine = true //Aca hacemos que el campo de texto tenga una sola linea.
+                            )
+
+//                            Creamos un boton de icono para eliminar el atributo o caract del producto:
+                            IconButton(onClick = {
+                                attributes.removeAt(index)
+                            }) {
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = "Eliminar atributo",
+                                    tint = MaterialTheme.colorScheme.error
+                                )
+
+                            }
+
+//                            Creamos un nuevo boton para agregar otro atributo o caracteristica del producto:
+                            OutlinedButton(
+                                onClick = {
+                                    // Si el usuario quiere agregar otro atributo o caracteristica del producto,
+                                    // debemos crear otro pair vacio:
+                                    attributes.add(Pair("", ""))
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+//                                Aca hacemos que el boton de agregar atributo, tenga un icono y un texto:
+                                Icon(
+                                    imageVector = Icons.Default.Add,
+                                    contentDescription = "Icono agregar atributo"
+                                )
+
+                                Spacer(modifier = Modifier.width(8.dp))
+
+                                Text(text = "Agregar atributo")
+                            }
+                        }
+                    }
+
+                }
+            }
         }
     }
 }
