@@ -73,7 +73,7 @@ import coil.compose.AsyncImage
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SellerProductFormScreen(
-    viewModel: SellerProductFormViewModel = hiltViewModel() //Inyectamos la viewmodel
+    viewModel: SellerProductFormViewModel
 ) {
 //    Luego observamos el estado del del viewmodel, SellerProductFormViewModel mediante la var SellerProductFormUiState.
     //    Para eso creamos una var uiState que almacene el estado del viewmodel SellerProductFormViewModel:

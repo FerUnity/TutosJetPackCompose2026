@@ -20,6 +20,7 @@ import com.example.multitiendaapp.presentation.seller.categories.list.SellerCate
 import com.example.multitiendaapp.presentation.seller.categories.list.SellerCategoriesScreen
 import com.example.multitiendaapp.presentation.seller.home.SellerHomeScreen
 import com.example.multitiendaapp.presentation.seller.products.form.SellerProductFormScreen
+import com.example.multitiendaapp.presentation.seller.products.form.SellerProductFormViewModel
 import com.example.multitiendaapp.presentation.seller.products.list.SellerProductsListScreen
 
 //Este composable se invoca cuando el usuario registrado es un vendedor.
@@ -144,8 +145,16 @@ fun SellerRootScreen(
             }
 
 //            Registramos ahora la pantalla del formulario para crear o editar un producto:
-            composable(route = AppRoute.SellerProductForm.route) {
-                SellerProductFormScreen()
+            composable(route = AppRoute.SellerProductForm.route) { backStackEntry ->
+//                El backStackEntry es un objeto que representa la entrada en la pila o historial de navegación.
+//                Ademas creamos un viewModel para obtener el estado del formulario para crear o editar un producto,
+                val viewModel: SellerProductFormViewModel = hiltViewModel(backStackEntry)
+
+//                Luego en la pantalla SellerProductFormScreen() pintamos el formulario para crear o editar un producto,
+//                y llamamos al viewModel:
+                SellerProductFormScreen(
+                    viewModel = viewModel
+                )
             }
         }
     }
