@@ -75,8 +75,8 @@ import coil.compose.AsyncImage
 fun SellerProductFormScreen(
     viewModel: SellerProductFormViewModel
 ) {
-//    Luego observamos el estado del del viewmodel, SellerProductFormViewModel mediante la var SellerProductFormUiState.
-    //    Para eso creamos una var uiState que almacene el estado del viewmodel SellerProductFormViewModel:
+//    Luego observamos el estado del viewmodel, SellerProductFormViewModel mediante la var SellerProductFormUiState.
+    //    Para eso creamos una var uiState que almacene el estado del viewmodel: SellerProductFormViewModel:
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
 //    Ahora seleccionamos imagen desde la galeria de imagenes del dispositivo:
@@ -245,6 +245,7 @@ fun SellerProductFormScreen(
             //Espacio vertical entre el contenido de la imagen y el resto del formulario:
             Spacer(modifier = Modifier.height(5.dp))
 
+//            Creamos un boton para seleccionar una imagen desde la galeria de imagenes del dispositivo:
             Button(
                 onClick = {
                     //USamos el Launcher para abrir la galeria de imagenes del dispositivo y seleccionar una imagen:
@@ -272,8 +273,10 @@ fun SellerProductFormScreen(
                 )
             }
 
-//            Creamos un campo de texto para poner el
-//            Nombre del producto:
+//            CAMPOS DE TEXTO PARA CREAR O EDITAR LAS CARACTERISTICAS DE UN PRODUCTO:
+//            Creamos un campo de texto para poner:
+
+//          Nombre del producto:
             OutlinedTextField(
                 value = "", //Aca ponemos el valor actual del campo de texto, en este caso vacio.
                 onValueChange = {}, //Aca ponemos la accion a realizar cuando el usuario cambie el valor del campo de texto.
@@ -296,7 +299,7 @@ fun SellerProductFormScreen(
                 )
             )
 
-//            Otro campo de texto: Descripcion del producto:
+//          Descripcion del producto:
             OutlinedTextField(
                 value = "",
                 onValueChange = {},
@@ -320,7 +323,24 @@ fun SellerProductFormScreen(
                 )
             )
 
-//            Campo de texto para poner el precio del producto:
+//         Un cambio: Aca pondremos el componenete desplegable para seleccionar la categoria del producto:
+            SellerCategoryDropdown(
+                categories = uiState.categories, // Aca ponemos las categorias del producto, obtenidas desde Firestore, por el viewmodel SellerProductFormViewModel().
+                selectedCategoryId = uiState.selectedCategoryId, //Aca va el id de la categoria seleccionada por el usuario. Permite ver que categoria esta seleccionada.
+                enabled = !uiState.categoriesLoading, //Aca ponemos si el componente desplegable esta habilitado o no.
+                // Si se esta cargando la lista de categorias, en el componente desplegable no se puede seleccionar ninguna categoria y viceversa.
+                onSelect = { category ->
+                    //Aca ponemos la accion a realizar cuando el usuario seleccione una categoria de la lista,
+                    // en este caso llamamos a la fun onCategorySelected() del viewmodel SellerProductFormViewModel(),
+                    // que recibe el id de la categoria seleccionada por el usuario y lo pasa como parametro
+                    // para llamar a la fun onCategorySelected() del viewmodel SellerProductFormViewModel(), que actualiza el estado del viewmodel SellerProductFormViewModel():
+                    viewModel.onEvent(
+                        SellerProductFormEvent.OnCategorySelected(category.id))
+                }
+            )
+
+
+//         Precio del producto:
             OutlinedTextField(
                 value = price,
                 onValueChange = {
@@ -353,7 +373,7 @@ fun SellerProductFormScreen(
                 )
             )
 
-//            Campo de texto para poner el stock del producto:
+//          Sstock del producto:
             OutlinedTextField(
                 value = stock,
                 onValueChange = {
@@ -380,7 +400,7 @@ fun SellerProductFormScreen(
 
             )
 
-//            Seguimos con los atributos o caracteristicas del producto, que podran ser cualquier cosa, por ej color, tamaño, etc.
+//           Atributos o caracteristicas del producto, que podran ser cualquier cosa, por ej color, tamaño, etc.
 //           Primero con la caracteristica o atribute.first:
 //            Lo hacemos con una tarjeta elevada para agrupar los atributos del producto:
             ElevatedCard(
@@ -505,7 +525,7 @@ fun SellerProductFormScreen(
                     }
 
                 }
-            }
+            } // Aca cerramos el ElevatedCard.
         }
     }
 }

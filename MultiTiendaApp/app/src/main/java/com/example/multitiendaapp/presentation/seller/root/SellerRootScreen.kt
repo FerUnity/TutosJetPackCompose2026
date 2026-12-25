@@ -147,11 +147,12 @@ fun SellerRootScreen(
 //            Registramos ahora la pantalla del formulario para crear o editar un producto:
             composable(route = AppRoute.SellerProductForm.route) { backStackEntry ->
 //                El backStackEntry es un objeto que representa la entrada en la pila o historial de navegación.
-//                Ademas creamos un viewModel para obtener el estado del formulario para crear o editar un producto,
+//                Ademas creamos una var viewModel que almacena el viewModel SellerProductFormViewModel(), que es el que se encarga de la logica de negocio,
+                //  para obtener el estado del formulario para crear o editar un producto, con hilt hacemos que sea inyectable:
                 val viewModel: SellerProductFormViewModel = hiltViewModel(backStackEntry)
 
 //                Luego en la pantalla SellerProductFormScreen() pintamos el formulario para crear o editar un producto,
-//                y llamamos al viewModel:
+//                y pasamos como parametro al viewModel SellerProductFormViewModel(), para obtener el estado del formulario:
                 SellerProductFormScreen(
                     viewModel = viewModel
                 )
