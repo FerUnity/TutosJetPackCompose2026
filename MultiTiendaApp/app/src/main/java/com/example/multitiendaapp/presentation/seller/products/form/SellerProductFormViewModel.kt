@@ -1,6 +1,8 @@
 package com.example.multitiendaapp.presentation.seller.products.form
 
+import android.content.ContentResolver
 import android.net.Uri
+import android.webkit.MimeTypeMap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.multitiendaapp.core.model.Category
@@ -118,14 +120,12 @@ class SellerProductFormViewModel @Inject constructor(
         }
     }
 
-//    Luego de la fun onEvent, llamamos a init que inicia el viewmodel,
+    //    Luego de la fun onEvent, llamamos a init que inicia el viewmodel,
 //    que lo primero que hace es cargar las categorias de la tienda del vendedor que esta logueado,
 //    pa eso llama a la fun loadCategories():
     init {
         loadCategories()
     }
-
-
 
 
     //    Creamos una fun para manejar la seleccion de imagen de la galeria, por el usuario.
@@ -187,7 +187,9 @@ class SellerProductFormViewModel @Inject constructor(
 
     }
 
-    //    Creamos fun que carga las categorias de la tienda del vendedor que esta logueado, esta fun se llama desde el init de la clase:
+    //    Creamos fun que carga en la vista de la pantalla del formulario para crear o editar un producto,
+    //    las categorias de la tienda del vendedor que esta logueado, desde FireStore.
+    //    Esta fun se llama desde el init de la clase:
 //    Primero obtenemnos la tienda del usuario que esta logueado, luego consultamos sus categorias y escuchamos los cambios en tiempo real:
     private fun loadCategories() {
 //        Creamos una corrutina para actualizar la vista de la pantalla del formulario para crear o editar un producto:
@@ -290,6 +292,62 @@ class SellerProductFormViewModel @Inject constructor(
         }
     }
 
-    
+
+    //    Ahora creamos una fun para convertir una uri en ByteArray para poder subirla a Firebase Storage.
+//    Esto es necesario porque Firebase Storage recibe arreglos de bytes en vez de archivos.
+//    En realidad esta fun podra convertir cualquier archivo, ej una imagen, pdf, un video, un audio, etc. a en arreglo de bytes:
+    private fun readBytesFromUri(
+        contentResolver: ContentResolver, //Este es un objeto que permite a la app acceder a los datos del contenido del dispositivo,
+        // es decir, por ej a la galeria de imagenes y otros archivos del dispositivo.
+        uri: Uri, // Es la ruta de la img seleccionada desde la galeria. Puede ser nula porque inicialmente no hay imagen en la BBDD.
+    ): ByteArray {
+
+        // Ahora creamos una var que es un puente entre la app y el dispositivo, que permite a la app acceder a los datos del dispositivo,.
+        val inputStream = contentResolver.openInputStream(uri)
+            ?: throw IllegalArgumentException("No se pudo abrir el archivo seleccionado")
+        // Esta val inputStream es un flujo de datos que va leyendo el contenido del archivo seleccionado desde la galeria y lo almacena en un arreglo de bytes.
+        // El parametro uri es la ruta de la img seleccionada desde la galeria. Puede ser nula porque inicialmente no hay imagen en la BBDD.
+        // Si no se pudo abrir el archivo seleccionado por no encontrar la uri, entonces se lanza una excepcion IllegalArgumentException.
+
+//    Creamos otra var para juntar los bytes del archivo seleccionado desde la galeria:
+        return inputStream.use { stream ->
+            val bytes = stream.readBytes()
+            bytes
+            //Aca usamos el metodo readBytes() para leer el contenido del archivo seleccionado (inputStream) desde la galeria,
+            //  y lo almacena en un arreglo de bytes que su guarda en la var bytes.
+
+
+        }
+
+    }
+
+    //    Creamos otra fun para obtener la extension real(jpg, png, webp, etc) del archivo seleccionado desde la galeria:
+    private fun getExtensionFromUri(
+        contentResolver: ContentResolver, //Este es un objeto que permite a la app acceder a los datos del contenido del dispositivo,
+        // es decir, por ej a la galeria de imagenes y otros archivos del dispositivo.
+        uri: Uri // Es la ruta de la img seleccionada desde la galeria. Puede ser nula porque inicialmente no hay imagen en la BBDD.
+    ): String {
+        //Obtenemos el mimetype del archivo seleccionado desde la galeria,
+        //el mimetype es el formato del archivo seleccionado desde la galeria, ej imagen, pdf, video, audio, etc.
+        //Luego obtenemos la extension del mimetype, que es el formato real del archivo seleccionado desde la galeria,
+        // Si es imagen seria por ej: image/jpeg, image/png, etc.
+        val mimeType = contentResolver.getType(uri) // Aca obtenemos el mimetype del archivo seleccionado desde la galeria.
+
+        // Luego queremos que nos muestre la extension pero no el mimetype, entonces usamos el metodo substringAfterLast(".")
+        val extFromMime: String? =
+            MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType) // Aca obtenemos la extension del mimetype.
+
+//        Ahora limpiamos y normalizar a minusculas la extension:
+        val clean = extFromMime?.trim()?.lowercase()?.removePrefix(".")?: "jpg"
+    // O sea si no hay extension, entonces ponemos por defecto la extension como jpg.
+
+//        Ahora cambiamos si viene como jpeg que lo convierta a jpg:
+        return if (clean == "jpeg") "jpg" else clean
+        //o sea:     image/jpeg lo convierta a image/jpg
+        //Pero si es image/png lo mantenga como image/png, etc.
+
+    }
+
+
 }
 
